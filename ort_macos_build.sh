@@ -1,6 +1,6 @@
 #/bin/sh
 MACOSX_DEPLOYMENT_TARGET=10.10
-# MACOSX_DEPLOYMENT_TARGET: <1.21.0 - 10.10, ? - 10.13 , 1.24 - 10.15, 1.32 - 13.3
+# MACOSX_DEPLOYMENT_TARGET: <1.21.0 - 10.10, 1.21 - 10.13 , 1.22 - 10.15, 1.32 - 13.3
 
 function version_compare() {
     if [[ "$version" == "$1" ]]; then
@@ -17,9 +17,9 @@ function version_compare() {
 }
 
 version_compare "1.21.0" "10.13"
-version_compare "1.24.0" "10.15"
+version_compare "1.22.0" "10.15"
 version_compare "1.32.0" "13.3"
-echo "onnxruntime-$version :  MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET"
+echo "onnxruntime-$version:  MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET"
 
 python3 ./tools/ci_build/build.py \
             --build_dir $build_dir \

@@ -8,7 +8,7 @@ on:
       - 'ort_macos_build.sh'
 
 env:
-  ONNXRUNTIME_VERSION: "1.28.3"
+  ONNXRUNTIME_VERSION: "1.24.4"
 
 jobs:
   macos-shared:
@@ -60,6 +60,7 @@ jobs:
         run: |
           export CMAKE_CXX_COMPILER_LAUNCHER=ccache
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
+
           curl -L https://raw.githubusercontent.com/JingDict/nw3rdBuild/refs/heads/main/ort-windows.patch -o ort-windows.patch
           curl -L https://raw.githubusercontent.com/JingDict/nw3rdBuild/refs/heads/main/ort_macos_build.sh -o ort_macos_build.sh
 
@@ -68,11 +69,16 @@ jobs:
 
           build_dir=./build-macos/${{ matrix.arch }}
 
-          version=${{ env.ONNXRUNTIME_VERSION }}
           config=${{ matrix.config }}
           matrixarch=${{ matrix.arch }}
 
           version=${{ env.ONNXRUNTIME_VERSION }}
+          # version less than 1.22 is not supported
+          if [[ "$(printf '%s\n' "$version" "1.22.0" | sort -V | head -n1)" == "$version" ]]; then
+            echo "version less than 1.22 is not supported"
+            exit 1
+          fi
+
           # From 1.29.0: --no_telemetry
           notelemetry=""
           # cat ./ort-windows.patch | patch -Z -d . -p1 --verbose || notelemetry="--no_telemetry"
@@ -86,8 +92,19 @@ jobs:
             fi
           fi
 
+          nokleidiai=""
+          if [[ "$version" == "1.22.0" ]]; then
+            nokleidiai="--no_kleidiai"
+          else
+            if [[ "$(printf '%s\n' "$version" "1.22.0" | sort -V | head -n1)" == "$version" ]]; then
+              nokleidiai=""
+            else
+              nokleidiai="--no_kleidiai"
+            fi
+          fi
+
           arch="arm64"
-          extra_opt="$notelemetry --no_kleidiai"
+          extra_opt="$notelemetry $nokleidiai"
           echo "Extra opt = $extra_opt"
 
           # sed -i.bak s/\"arm64e\",/\"x86_64\;arm64\",/g ./tools/ci_build/build.py
@@ -249,11 +266,17 @@ jobs:
 
           build_dir=./build/windows_${{ matrix.target }}
           arch=${{ matrix.target }}
+          version=${{ env.ONNXRUNTIME_VERSION }}
+
+          # version less than 1.22 is not supported
+          if [[ "$(printf '%s\n' "$version" "1.22.0" | sort -V | head -n1)" == "$version" ]]; then
+            echo "version less than 1.22 is not supported"
+            exit 1
+          fi
 
           # From 1.29.0: --no_telemetry
           notelemetry=""
           cat ./ort-windows.patch | patch -Z -d . -p1 --verbose || notelemetry="--no_telemetry"
-          version=${{ env.ONNXRUNTIME_VERSION }}
           if [[ "$version" == "1.29.0" ]]; then
             notelemetry="--no_telemetry"
           else

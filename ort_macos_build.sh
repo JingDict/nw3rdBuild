@@ -19,7 +19,7 @@ function version_compare() {
 version_compare "1.21.0" "10.13"
 version_compare "1.24.0" "10.15"
 version_compare "1.32.0" "13.3"
-echo "onnxruntime-$version :  MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET"
+echo "onnxruntime-$version:  MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET"
 
 python3 ./tools/ci_build/build.py \
             --build_dir $build_dir \

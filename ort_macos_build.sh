@@ -1,4 +1,26 @@
 #/bin/sh
+MACOSX_DEPLOYMENT_TARGET=10.10
+# MACOSX_DEPLOYMENT_TARGET: <1.21.0 - 10.10, ? - 10.13 , 1.24 - 10.15, 1.32 - 13.3
+
+function version_compare() {
+    if [[ "$version" == "$1" ]]; then
+        MACOSX_DEPLOYMENT_TARGET=$2
+        return 0
+    fi
+
+    if [[ "$(printf '%s\n' "$version" "$1" | sort -V | head -n1)" == "$version" ]]; then
+        return 0
+    else
+        MACOSX_DEPLOYMENT_TARGET=$2
+        return 0
+    fi
+}
+
+version_compare "1.21.0" "10.13"
+version_compare "1.24.0" "10.15"
+version_compare "1.32.0" "13.3"
+echo "onnxruntime-$version :  MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET"
+
 python3 ./tools/ci_build/build.py \
             --build_dir $build_dir \
             --config Release \
@@ -12,13 +34,13 @@ python3 ./tools/ci_build/build.py \
             --cmake_extra_defines CMAKE_INSTALL_PREFIX=$build_dir/install/ \
             --cmake_extra_defines CMAKE_OSX_ARCHITECTURES="$arch" \
             --cmake_extra_defines CMAKE_OSX_SYSROOT=macosx \
-            --cmake_extra_defines CMAKE_OSX_DEPLOYMENT_TARGET=13.3 \
+            --cmake_extra_defines CMAKE_OSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET \
             --cmake_extra_defines CMAKE_POLICY_VERSION_MINIMUM=3.5 \
             --apple_sysroot macosx \
             --target install \
             --parallel \
             --skip_tests \
-            --apple_deploy_target '13.3' \
+            --apple_deploy_target $MACOSX_DEPLOYMENT_TARGET \
             $extra_opt
  # see  https://github.com/microsoft/onnxruntime/pull/24194/files
  # for why to use --no_kleidiai

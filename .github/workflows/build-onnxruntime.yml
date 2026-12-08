@@ -8,7 +8,7 @@ on:
       - 'ort_macos_build.sh'
 
 env:
-  ONNXRUNTIME_VERSION: "1.24.4"
+  ONNXRUNTIME_VERSION: "1.28.3"
 
 jobs:
   macos-shared:
@@ -30,7 +30,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: onnxruntime-osx-${{ matrix.arch }}-${{ env.ONNXRUNTIME_VERSION }}
-          key: onnxruntime-osx-${{ matrix.arch }}-${{ env.ONNXRUNTIME_VERSION }}-cache-v0
+          key: onnxruntime-osx-${{ matrix.arch }}-${{ env.ONNXRUNTIME_VERSION }}-cache-v1
 
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2
@@ -41,7 +41,7 @@ jobs:
         if: steps.cache-build-result.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
-          repository: JingDict/onnxruntime
+          repository: microsoft/onnxruntime
           submodules: true
           ref: v${{ env.ONNXRUNTIME_VERSION }}
 
@@ -211,13 +211,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: onnxruntime-win-${{ matrix.target }}-${{ env.ONNXRUNTIME_VERSION }}
-          key: onnxruntime-win-${{ matrix.target }}-${{ env.ONNXRUNTIME_VERSION }}-cache-v0
+          key: onnxruntime-win-${{ matrix.target }}-${{ env.ONNXRUNTIME_VERSION }}-cache-v1
 
       - name: Checkout v${{ env.ONNXRUNTIME_VERSION }}
         if: steps.cache-build-result.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
-          repository: JingDict/onnxruntime
+          repository: microsoft/onnxruntime
           submodules: true
           ref: v${{ env.ONNXRUNTIME_VERSION }}
 

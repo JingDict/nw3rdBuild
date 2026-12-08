@@ -8,7 +8,7 @@ on:
       - 'ort_macos_build.sh'
 
 env:
-  ONNXRUNTIME_VERSION: "1.28.3"
+  ONNXRUNTIME_VERSION: "1.24.6"
 
 jobs:
   macos-shared:
@@ -43,7 +43,7 @@ jobs:
         with:
           repository: microsoft/onnxruntime
           submodules: true
-          ref: v${{ env.ONNXRUNTIME_VERSION }}
+          ref: rel-${{ env.ONNXRUNTIME_VERSION }}
 
       - name: Install dependencies on macos
         if: steps.cache-build-result.outputs.cache-hit != 'true'
@@ -219,7 +219,7 @@ jobs:
         with:
           repository: microsoft/onnxruntime
           submodules: true
-          ref: v${{ env.ONNXRUNTIME_VERSION }}
+          ref: rel-${{ env.ONNXRUNTIME_VERSION }}
 
       - name: Setup Python
         if: false && steps.cache-build-result.outputs.cache-hit != 'true' && matrix.target == 'x86'
